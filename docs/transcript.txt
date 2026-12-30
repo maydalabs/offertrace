@@ -1,0 +1,14 @@
+Offertrace — Did the price drop, or did the seller change?
+English transcript of the silent, captioned walkthrough.
+
+00:00  A price fell by ₺120. Did the seller actually cut it?
+00:04  One Datafor.dev lookup returned 39 offers for this coffee maker.
+00:09  The first snapshot is real. Let’s simulate the next one.
+00:13  Seller X enters at ₺1,649. Seller A still charges ₺1,769.
+00:19  Same ₺120 drop. This time it’s Seller A making the cut.
+00:25  A cuts ₺60. B goes another ₺60 lower and takes the lead.
+00:31  That ₺1,549 offer? Sold out. The cheapest available price rose ₺15.
+00:37  Match merchant IDs and check stock before sending a price alert.
+00:43  Market change, −₺120. Original seller’s change, zero.
+00:49  Run the examples offline. Bring two JSON files to test your own data.
+00:55  Track the price. Keep the seller in the story.
