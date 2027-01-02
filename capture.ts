@@ -1,9 +1,12 @@
 // Node 22.20+. Preview by default. Each explicit --live run requests one product (1 credit).
+import Trace from "./docs/trace.js";
+
 const url = "https://api.datafor.dev/v1/run";
 const script = "trendyol_product_detail";
+const invalidSnapshot = "Unexpected product response. No snapshot saved.";
 
 function check(ok: unknown): asserts ok {
-  if (!ok) throw new Error("Unexpected product response. No snapshot saved.");
+  if (!ok) throw new Error(invalidSnapshot);
 }
 function record(value: unknown): Record<string, unknown> {
   check(value !== null && typeof value === "object" && !Array.isArray(value));
@@ -12,24 +15,26 @@ function record(value: unknown): Record<string, unknown> {
 
 // Only copy fields used in the comparison. Exclude usage, request IDs and seller names.
 function snapshot(payload: unknown, id: string) {
-  const r = record(record(payload).result);
-  check(r.ok === true && r.script === script && Array.isArray(r.offers));
-  const { product_id, marketplace, scraped_at } = record(r.metadata);
-  check(String(product_id) === id && marketplace === "trendyol.com");
-  check(typeof scraped_at === "string" && Number.isFinite(Date.parse(scraped_at)));
+  const envelope = record(payload);
+  const r = record(envelope.result);
+  // Apply the same identity, variant, stock and price rules the offline viewer uses.
+  // Keep API error details and rejected fields out of the terminal.
+  try {
+    Trace.read(envelope);
+  } catch {
+    throw new Error(invalidSnapshot);
+  }
+  check(Array.isArray(r.offers));
+  const { product_id, marketplace, scraped_at, simulated, example_aliases } = record(r.metadata);
+  check(String(product_id) === id);
+  check((simulated === undefined || simulated === false) && example_aliases == null);
   const { title, brand, currency, color, sizes, in_stock } = record(r.product);
-  check(String(record(r.product).id) === id && currency === "TRY" && typeof title === "string");
-  check(typeof in_stock === "boolean" && (brand === null || typeof brand === "string"));
-  check((color === null || typeof color === "string") && Array.isArray(sizes));
-  check(sizes.every(size => typeof size === "string" || typeof size === "number"));
+  check(typeof title === "string" && (brand === null || typeof brand === "string"));
   const { total_offers, lowest_price, winner_price } = record(r.summary);
-  check(total_offers === r.offers.length);
   check([lowest_price, winner_price].every(n => n === null || Number.isFinite(n)));
   const offers = r.offers.map((entry: unknown) => {
     const { merchant_id, price, in_stock, free_cargo, is_winner } = record(entry);
-    check(typeof merchant_id === "number" && Number.isSafeInteger(merchant_id) && merchant_id > 0);
-    check(typeof price === "number" && Number.isFinite(price) && price > 0);
-    check([in_stock, free_cargo, is_winner].every(b => typeof b === "boolean"));
+    check(typeof free_cargo === "boolean" && typeof is_winner === "boolean");
     return { merchant_id, price, in_stock, free_cargo, is_winner };
   });
   return {
@@ -42,7 +47,7 @@ function snapshot(payload: unknown, id: string) {
 
 export async function capture(args: string[], key: string | undefined, send: typeof fetch) {
   const [id, flag] = args;
-  if (!id || !/^[1-9]\d*$/.test(id) || args.length > 2 || (flag !== undefined && flag !== "--live")) {
+  if (!id || !/^[1-9]\d{0,24}$/.test(id) || args.length > 2 || (flag !== undefined && flag !== "--live")) {
     throw new Error("Usage: node capture.ts PRODUCT_ID [--live]");
   }
   const body = { script_name: script, params: { product: id } };

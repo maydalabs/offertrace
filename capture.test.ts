@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { capture } from "./capture.ts";
+import Trace from "./docs/trace.js";
 
 const id = "415310", key = "dummy-for-tests", script = "trendyol_product_detail";
 const url = "https://api.datafor.dev/v1/run";
@@ -19,10 +20,55 @@ test("preview never sends, even with a key", async () => {
 });
 
 test("reject malformed IDs, flags and missing key before sending", async () => {
-  for (const args of [[], ["-1"], ["0"], ["1.2"], [id, "--lve"], [id, "--live", "extra"]]) {
+  for (const args of [[], ["-1"], ["0"], ["1.2"], ["1".repeat(26), "--live"], [id, "--lve"], [id, "--live", "extra"]]) {
     await assert.rejects(capture(args, key, neverSend), /Usage/);
   }
   await assert.rejects(capture([id, "--live"], undefined, neverSend), /DATAFOR_API_KEY/);
+});
+
+test("only return snapshots the offline viewer can compare, with no automatic retries", async () => {
+  const offer = result.offers[0];
+  for (const changed of [
+    { metadata: { ...result.metadata, scraped_at: "2026-12-30T00:00:00" } },
+    { metadata: { ...result.metadata, simulated: true } },
+    { metadata: { ...result.metadata, example_aliases: "offertrace-v1" } },
+    { product: { ...result.product, sizes: ["M", "L"] } },
+    { product: { ...result.product, color: " " } },
+    { product: { ...result.product, in_stock: false } },
+    { offers: [{ ...offer, in_stock: false }] },
+    { offers: [{ ...offer, price: 100.001 }] },
+    { offers: [offer, { ...offer, merchant_id: "101" }], summary: { ...result.summary, total_offers: 2 } }
+  ]) {
+    let calls = 0;
+    await assert.rejects(capture([id, "--live"], key, async () => {
+      calls++;
+      return Response.json({ result: { ...result, ...changed } });
+    }), { message: "Unexpected product response. No snapshot saved." });
+    assert.equal(calls, 1);
+  }
+  await assert.rejects(capture([id, "--live"], key, async () =>
+    Response.json({ ok: false, error: key, result })), /Unexpected product response/);
+});
+
+test("captured JSON survives a viewer round trip with a long seller ID and a one-kuruş drop", async () => {
+  const merchant_id = "9007199254740993";
+  async function fixture(scraped_at: string, price: number) {
+    const data = await capture([id, "--live"], key, async () => Response.json({
+      result: {
+        ...result,
+        metadata: { ...result.metadata, scraped_at },
+        offers: [{ ...result.offers[0], merchant_id, price }],
+        summary: { total_offers: 1, lowest_price: price, winner_price: price }
+      }
+    }));
+    return JSON.parse(JSON.stringify(data));
+  }
+  const before = await fixture("2026-12-30T00:00:00Z", 1769);
+  const after = await fixture("2026-12-30T03:01:00+03:00", 1768.99);
+  const comparison = Trace.compare(before, after);
+  assert.deepEqual(comparison.after.leaders, [merchant_id]);
+  assert.equal(comparison.status, "cut");
+  assert.equal(comparison.sellerDelta, -1);
 });
 
 test("one POST, no redirects, no headers or account details in the output", async () => {

@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="A runnable example using Datafor.dev's Trendyol API. Track the price and the seller separately.">
+<meta name="description" content="One coffee maker, 39 observed offers and six simulated follow-ups. Choose your price alert and see whether it would fire.">
 <title>Offertrace · Did the Price Drop, or Did the Seller Change?</title>
 <link rel="canonical" href="https://maydalabs.github.io/offertrace/">
 <meta property="og:title" content="Offertrace · Did the price drop, or did the seller change?">
-<meta property="og:description" content="39 offers, one coffee maker and two very different reasons for a ₺120 drop. Run a Datafor.dev example in your browser.">
-<meta property="og:image" content="https://maydalabs.github.io/offertrace/poster.jpg">
+<meta property="og:description" content="One observed snapshot, six simulations. Would a ₺120 drop trigger your price alert?">
+<meta property="og:image" content="https://maydalabs.github.io/offertrace/offertrace.png">
+<meta property="og:image:alt" content="Offertrace compares two alerts for the same ₺120 drop on a coffee maker.">
 <meta property="og:url" content="https://maydalabs.github.io/offertrace/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,51 +19,95 @@
 </head>
 <body>
 <div id="page">
+<noscript>Enable JavaScript to try the six offline examples. You can also read the <a href="transcript.txt">walkthrough transcript</a>.</noscript>
 <header><div class="wrap nav">
   <a class="brand" href="./index.html" aria-label="Offertrace home"><svg width="37" height="33" viewBox="0 0 37 33" aria-hidden="true"><path fill="#192924" d="M1 15 14 2h14v14L15 29z"/><path d="M6 17 20 3h15v15L21 32z" fill="#f35629" stroke="#f7f6ef" stroke-width="2"/><circle cx="28" cy="10" r="2.8" fill="#fff"/></svg>offertrace</a>
-  <span class="built">Built with <a href="https://datafor.dev/products/trendyol-api" target="_blank" rel="noreferrer">datafor.dev ↗</a></span>
-  <div class="actions"><a id="source" href="https://github.com/maydalabs/offertrace" rel="noreferrer" target="_blank">GitHub ↗</a><button class="button ink" id="run"><span class="codeIcon" aria-hidden="true">&lt;/&gt;</span> Run locally</button></div>
+  <span class="built">Data from <a href="https://datafor.dev/products/trendyol-api" target="_blank" rel="noreferrer">datafor.dev ↗</a></span>
+  <div class="actions"><a class="quick" href="#work">Try the alerts ↓</a><a id="source" href="https://github.com/maydalabs/offertrace" rel="noreferrer" target="_blank">GitHub ↗</a><button class="button ink" id="run"><span class="codeIcon" aria-hidden="true">&lt;/&gt;</span> Run locally</button></div>
 </div></header>
 <main class="wrap">
   <section class="hero">
     <div class="intro">
       <div class="eyebrow" id="kicker"><span class="pulse"></span> TRENDYOL &nbsp;/&nbsp; PRODUCT 415310</div>
       <h1>Did the price drop,<br><em>or did the seller change?</em></h1>
-      <p id="product">Arzum OK004 Okka Minio <span>·</span> Chrome <span>·</span> 39 offers in Turkish lira</p>
+      <p id="product">Arzum OK004 Okka Minio <span>·</span> Chrome <span>·</span> 39 observed offers in TRY</p>
     </div>
     <div class="art" aria-hidden="true"><div class="sun"></div><img src="minio.svg" alt=""><div class="label"><b>39</b> offers</div></div>
   </section>
-  <section class="feature" aria-label="One-minute walkthrough" id="walkthrough">
+  <section class="feature" aria-label="80-second walkthrough" id="walkthrough">
     <div class="player">
-      <video id="film" width="1440" height="810" controls playsinline preload="metadata" poster="poster.jpg" aria-label="One-minute walkthrough with English captions" aria-describedby="access">
+      <video id="film" width="1440" height="810" controls playsinline preload="metadata" poster="poster.jpg" aria-label="80-second walkthrough with English captions" aria-describedby="access">
         <source src="walkthrough.mp4" type="video/mp4">
         <a href="walkthrough.mp4">Open the recording</a>
       </video>
-      <button type="button" id="play" aria-label="Play 60-second walkthrough"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3v18l15-9Z"/></svg></button>
+      <button type="button" id="play" aria-label="Play 80-second walkthrough"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3v18l15-9Z"/></svg></button>
     </div>
     <div class="chapters">
-      <div class="eyebrow"><span class="pulse"></span> 60-SECOND WALKTHROUGH</div>
+      <div class="eyebrow"><span class="pulse"></span> 80-SECOND WALKTHROUGH</div>
       <h2>Follow the ₺120 drop.</h2>
       <div role="group" aria-label="Jump to a chapter">
-        <button data-time="0"><span>00:00</span> One live lookup</button>
+        <button data-time="0"><span>00:00</span> One recorded lookup</button>
         <button data-time="13"><span>00:13</span> New seller or price cut?</button>
         <button data-time="30.5"><span>00:31</span> When the cheapest sells out</button>
-        <button data-time="37"><span>00:37</span> Inspect the JSON</button>
+        <button data-time="37"><span>00:37</span> Which alert fires?</button>
+        <button data-time="58"><span>00:58</span> Tied or missing sellers</button>
+        <button data-time="68"><span>01:08</span> Inspect the decision</button>
       </div>
+      <select id="chapterMenu" aria-label="Jump to a video chapter">
+        <option value="">Jump to a chapter</option>
+      </select>
       <div id="access">Silent with captions · <a href="transcript.txt">Transcript</a></div>
       <a class="jump" href="#work">Try the interactive demo ↓</a>
     </div>
   </section>
   <section id="work" tabindex="-1" aria-label="Compare the offers">
-    <div class="eyebrow sample"><span class="pulse"></span>Interactive demo · Simulate the next snapshot</div>
+    <div class="eyebrow sample" id="mode"><span class="pulse"></span>Simulate the next snapshot</div>
     <div class="chooser"><div id="scenarios" role="group" aria-label="Choose a simulated next snapshot">
       <button data-case="switch" aria-pressed="true">New seller</button>
       <button data-case="cut" aria-pressed="false">Price cut</button>
       <button data-case="both" aria-pressed="false">Both</button>
       <button data-case="out" aria-pressed="false">Out of stock</button>
+      <button data-case="tie" aria-pressed="false">Tied low</button>
+      <button data-case="missing" aria-pressed="false">Missing seller</button>
     </div>
     <button id="import" class="plain"><span aria-hidden="true">⇧</span> Compare your JSON</button></div>
     <div class="stage" id="stage" aria-live="polite"></div>
+    <section class="watch" aria-labelledby="watch-heading">
+      <div class="rules">
+        <div class="rulesTitle"><h2 id="watch-heading">Would you get an alert?</h2><button id="resetRule" class="plain">Reset rule</button></div>
+        <div class="fields">
+          <fieldset>
+            <legend>Watch</legend>
+            <div class="choice">
+              <label><input type="radio" name="watch" value="market" checked><span>Any seller</span></label>
+              <label><input type="radio" name="watch" value="seller"><span>Original seller</span></label>
+            </div>
+          </fieldset>
+          <div class="minimum">
+            <label for="amount">Minimum drop</label>
+            <div class="money"><b aria-hidden="true">₺</b><input type="text" aria-label="Minimum drop in TRY" inputmode="decimal" id="amount" value="100" autocomplete="off" aria-describedby="amountHint" maxlength="14" spellcheck="false"></div>
+          </div>
+        </div>
+        <div class="presets" role="group" aria-label="Try a threshold">
+          <span>Try</span><button data-min="60">₺60</button><button data-min="100">₺100</button><button data-min="120">₺120</button><button data-min="150">₺150</button>
+        </div>
+        <p id="amountHint" hidden></p>
+      </div>
+      <div class="preview" id="preview" aria-live="polite" aria-atomic="true">
+        <div class="previewHeader"><span class="eyebrow">Notification preview</span><span>Nothing is sent</span></div>
+        <div class="notice">
+          <div class="bell" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 20h20c-3-3-3-5-3-9a7 7 0 0 0-14 0c0 4 0 6-3 9ZM11 23q3 4 6 0M14 2v2"/>
+            <path class="ringing" d="M2 10a12 12 0 0 1 3-7m18 0a12 12 0 0 1 3 7"/>
+            <path class="muted" d="M3 3l22 22"/>
+          </svg></div>
+          <div class="message"><div class="notice-meta"><b>offertrace</b><span id="notice-state"></span></div>
+            <h3 id="notice-title"></h3><p id="notice-text"></p>
+          </div>
+        </div>
+        <p id="alternate"></p>
+      </div>
+    </section>
     <div class="ledger">
       <div class="tools"><h2>Seller breakdown</h2><div class="toolset"><button id="all" class="plain"></button><button id="json" class="button light"><span class="codeIcon">{ }</span> Inspect JSON</button></div></div>
       <div id="rows"></div>
@@ -73,7 +118,7 @@
     <div><div class="eyebrow">UNDER THE HOOD</div>
     <h2>Follow the seller ID.</h2>
     <p>Take two snapshots of the same variant. Find the lowest in-stock offer each time. Then look up the original seller by <code>merchant_id</code> to see what they actually changed.</p>
-    <p>Prices exclude delivery and coupons. A featured seller (<code>is_winner</code>) can differ from the cheapest one. If sellers tie, the comparison leaves the leader undecided.</p>
+    <p>Prices exclude delivery and coupons. A featured seller (<code>is_winner</code>) can differ from the cheapest one. A tie in either snapshot pauses the original-seller alert. So does a missing or unavailable offer. The market alert can still use the lowest in-stock price.</p>
     <button id="run2" class="textLink">Try with your own product →</button></div>
     <div class="terminal"><div class="codeTop"><span>POST &nbsp; /v1/run</span><button id="copyReq">Copy body</button></div>
     <pre id="req"></pre>
